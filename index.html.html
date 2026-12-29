@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Catatan Tugas & Arsip</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Caveat for warm handwritten feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-night: #16182c;
+            --bg-night-light: #232645;
+            --cream: #fffdf7;
+            --star-blue: #7cc6fe;
+            --star-yellow: #ffe066;
+            --star-green: #8ce99a;
+            --star-pink: #ff87ab;
+            --star-purple: #c098ff;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 50% 15%, #2a2d52 0%, #16182c 65%, #0f101d 100%);
+            color: #f8f5f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .font-hand {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Background Twinkling Stars */
+        .twinkle-star {
+            position: fixed;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle var(--duration, 3s) infinite ease-in-out;
+            opacity: 0;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50% { opacity: 0.85; transform: scale(1.25); }
+        }
+
+        /* Gift Box Animations */
+        .gift-box-container {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+        .gift-box-container:hover {
+            transform: scale(1.03);
+        }
+        .gift-box-container:active {
+            transform: scale(0.97);
+        }
+
+        .ribbon-bow {
+            transform-origin: bottom center;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .ribbon-untied .ribbon-bow {
+            transform: translateY(-45px) scale(1.15) rotate(-12deg);
+            opacity: 0;
+        }
+        .ribbon-untied .ribbon-vertical {
+            transform: scaleY(0);
+            opacity: 0;
+            transition: all 0.5s ease 0.1s;
+        }
+
+        .box-lid {
+            transform-origin: center bottom;
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lid-opened .box-lid {
+            transform: translateY(-110px) rotate(16deg) scale(1.05);
+            opacity: 0;
+        }
+        .lid-opened .box-body {
+            transform: scale(0.92) translateY(20px);
+            opacity: 0;
+            transition: all 0.6s ease 0.15s;
+        }
+
+        /* Glass Jar Lid Animation */
+        .jar-lid {
+            transform-origin: 20% 80%;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+        .jar-lid-open {
+            transform: translate(36px, -34px) rotate(24deg);
+        }
+
+        /* Fade out jar & controls to focus purely on the popped-out star */
+        .jar-focused-out {
+            opacity: 0 !important;
+            transform: scale(0.92) !important;
+            pointer-events: none !important;
+            transition: opacity 0.65s ease, transform 0.65s ease !important;
+        }
+
+        /* Gentle pulse hint */
+        @keyframes softBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-soft-bounce {
+            animation: softBounce 2s infinite ease-in-out;
+        }
+
+        /* Jar Shake Animation ("Kocok-Kocok") */
+        @keyframes jarShake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            15% { transform: translate3d(-7px, -3px, 0) rotate(-5deg); }
+            30% { transform: translate3d(8px, 2px, 0) rotate(5deg); }
+            45% { transform: translate3d(-8px, -2px, 0) rotate(-6deg); }
+            60% { transform: translate3d(7px, 3px, 0) rotate(5deg); }
+            75% { transform: translate3d(-5px, -1px, 0) rotate(-3deg); }
+            90% { transform: translate3d(4px, 1px, 0) rotate(2deg); }
+        }
+        #jar-svg {
+            will-change: transform;
+            transform: translateZ(0);
+            overflow: visible;
+        }
+        .shaking {
+            animation: jarShake 0.95s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* Stars inside swirling during shake - kept smoothly inside jar */
+        @keyframes starSwirl {
+            0%, 100% { transform: translate3d(var(--bx), var(--by), 0) rotate(var(--br)) scale(var(--bs)); }
+            33% { transform: translate3d(calc(var(--bx) + var(--swirl-x)), calc(var(--by) - 18px), 0) rotate(calc(var(--br) + 45deg)) scale(var(--bs)); }
+            66% { transform: translate3d(calc(var(--bx) - var(--swirl-x) * 0.7), calc(var(--by) - 8px), 0) rotate(calc(var(--br) - 35deg)) scale(var(--bs)); }
+        }
+        .inner-star {
+            will-change: transform;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .shaking .inner-star {
+            animation: starSwirl 0.48s ease-in-out 2;
+        }
+
+        /* Smooth Pop-Out Animation for Star Coming Out of Jar */
+        @keyframes popOutStar {
+            0% {
+                opacity: 0;
+                transform: translate3d(-50%, -20%, 0) scale(0.35) rotate(-40deg);
+            }
+            55% {
+                opacity: 1;
+                transform: translate3d(-50%, -62%, 0) scale(1.75) rotate(12deg);
+            }
+            80% {
+                opacity: 1;
+                transform: translate3d(-50%, -48%, 0) scale(1.5) rotate(-5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(-50%, -50%, 0) scale(1.6) rotate(0deg);
+            }
+        }
+        .floating-star-active {
+            will-change: transform, opacity;
+            animation: popOutStar 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Floating Star Idle Hover */
+        @keyframes hoverStar {
+            0%, 100% { transform: translate3d(-50%, -50%, 0) scale(1.6) rotate(-2deg); }
+            50% { transform: translate3d(-50%, -55%, 0) scale(1.65) rotate(2deg); }
+        }
+        .floating-star-idle {
+            will-change: transform;
+            animation: hoverStar 2.2s ease-in-out infinite;
+        }
+
+        /* Realistic Long Paper Strip Unroll Animation */
+        @keyframes stripUnroll {
+            0% {
+                opacity: 0;
+                transform: scaleX(0.08);
+            }
+            55% {
+                opacity: 1;
+                transform: scaleX(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+        .paper-strip-enter {
+            transform-origin: center center;
+            animation: stripUnroll 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Sequential Unwrap of Each Origami Star Flap in Place (no copot, no tilt) */
+        @keyframes starStayOpen {
+            0% {
+                transform: translate3d(-50%, -50%, 0) scale(1.6) rotate(0deg);
+                filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.65));
+            }
+            65% {
+                transform: translate3d(-50%, -50%, 0) scale(1.88) rotate(0deg);
+                filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.92));
+            }
+            100% {
+                transform: translate3d(-50%, -50%, 0) scale(1.95) rotate(0deg);
+                opacity: 0;
+            }
+        }
+        @keyframes flapUnwrap {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            55% {
+                transform: translate(var(--fx), var(--fy)) scale(1.22);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(var(--fx) * 1.45), calc(var(--fy) * 1.45)) scale(1.05);
+                opacity: 0;
+            }
+        }
+        .star-unfolding {
+            pointer-events: none;
+            animation: starStayOpen 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+        }
+        .star-unfolding .star-facet {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: flapUnwrap 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .star-unfolding .star-facet-1 { --fx: 0px; --fy: -9px; animation-delay: 0.00s; }
+        .star-unfolding .star-facet-2 { --fx: 8px; --fy: -3px; animation-delay: 0.10s; }
+        .star-unfolding .star-facet-3 { --fx: 6px; --fy: 8px; animation-delay: 0.20s; }
+        .star-unfolding .star-facet-4 { --fx: -6px; --fy: 8px; animation-delay: 0.30s; }
+        .star-unfolding .star-facet-5 { --fx: -8px; --fy: -3px; animation-delay: 0.40s; }
+
+        /* Subtle paper texture + pentagon origami fold crease lines */
+        .paper-strip-surface {
+            position: relative;
+            background-image:
+                /* Horizontal paper fiber grain */
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.14) 0px,
+                    rgba(255, 255, 255, 0.14) 1px,
+                    transparent 1px,
+                    transparent 4px
+                ),
+                /* Diagonal origami star fold creases along the strip */
+                linear-gradient(118deg, transparent 14.5%, rgba(0, 0, 0, 0.045) 15%, rgba(255, 255, 255, 0.38) 15.6%, transparent 16.4%),
+                linear-gradient(62deg, transparent 34.5%, rgba(0, 0, 0, 0.04) 35%, rgba(255, 255, 255, 0.32) 35.6%, transparent 36.4%),
+                linear-gradient(118deg, transparent 62.5%, rgba(0, 0, 0, 0.045) 63%, rgba(255, 255, 255, 0.35) 63.6%, transparent 64.4%),
+                linear-gradient(62deg, transparent 83.5%, rgba(0, 0, 0, 0.04) 84%, rgba(255, 255, 255, 0.3) 84.6%, transparent 85.4%);
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.75),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        /* Slight angled left & right cut edges like a real paper star strip */
+        .paper-strip-surface::before,
+        .paper-strip-surface::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 14px;
+            pointer-events: none;
+        }
+        .paper-strip-surface::before {
+            left: 0;
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.06), transparent);
+            border-right: 1px dashed rgba(0, 0, 0, 0.08);
+        }
+        .paper-strip-surface::after {
+            right: 0;
+            background: linear-gradient(-90deg, rgba(0, 0, 0, 0.06), transparent);
+            border-left: 1px dashed rgba(0, 0, 0, 0.08);
+        }
+
+        /* Confetti particle */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            border-radius: 3px;
+            animation: particleFly 1s ease-out forwards;
+        }
+        @keyframes particleFly {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Subtle glass reflection */
+        .glass-jar-shine {
+            pointer-events: none;
+        }
+
+        /* Custom scrollbar for message drawer */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        /* Mood pill active state */
+        .mood-pill {
+            transition: all 0.25s ease;
+        }
+        .mood-pill.active {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px var(--pill-glow, rgba(255,255,255,0.25));
+            border-color: rgba(255,255,255,0.9);
+        }
+
+        /* Screen fade transitions */
+        .screen {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .screen-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.96);
+            position: absolute;
+            inset: 0;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center min-h-[100dvh] w-full px-4 py-6 overflow-hidden">
+
+    <!-- Twinkling Night Stars Container -->
+    <div id="twinkle-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Top Right Utility Controls (Edit Pesan & Mode Aman/Stealth) -->
+    <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
+        <button id="btn-open-editor" title="Edit Isi Pesan Bintang"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs font-medium text-amber-100 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
+            </svg>
+            <span class="hidden sm:inline">Edit Pesan</span>
+        </button>
+
+        <!-- Mode Aman / Penyamaran Instan -->
+        <button id="btn-stealth" title="Mode Aman (Sembunyikan Layar)"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/30 backdrop-blur-md text-xs font-medium text-rose-100 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+            </svg>
+            <span class="hidden sm:inline">Mode Aman</span>
+        </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: GIFT BOX (KOTAK KADO)                           -->
+    <!-- ========================================================= -->
+    <div id="screen-gift" class="screen fixed inset-0 z-10 flex flex-col items-center justify-center text-center max-w-sm w-full mx-auto px-4">
+        <div class="flex items-center gap-2 mb-5">
+            <span id="dot-1" class="w-2.5 h-2.5 rounded-full bg-amber-300 transition-colors"></span>
+            <span id="dot-2" class="w-2.5 h-2.5 rounded-full bg-white/25 transition-colors"></span>
+            <span id="dot-3" class="w-2.5 h-2.5 rounded-full bg-white/25 transition-colors"></span>
+        </div>
+
+        <h1 id="gift-title" class="text-2xl sm:text-3xl font-bold text-amber-100 mb-2">
+            Ada sesuatu buat kamu ✨
+        </h1>
+        <p id="gift-subtitle" class="text-sm text-indigo-100/80 mb-8">
+            Ketuk pitanya dulu buat mulai buka ya.
+        </p>
+
+        <!-- Interactive SVG Gift Box -->
+        <div id="gift-box" class="gift-box-container relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center mb-6">
+            <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-2xl overflow-visible">
+                <!-- Soft glow behind box -->
+                <ellipse cx="110" cy="188" rx="75" ry="14" fill="rgba(0,0,0,0.35)"/>
+
+                <!-- Box Body -->
+                <g class="box-body">
+                    <rect x="42" y="96" width="136" height="92" rx="12" fill="#e96f8f" stroke="#ffd6e0" stroke-width="2"/>
+                    <!-- Vertical ribbon on body -->
+                    <rect class="ribbon-vertical" x="98" y="96" width="24" height="92" fill="#ffe066"/>
+                    <!-- Body shading -->
+                    <rect x="42" y="96" width="136" height="16" fill="rgba(0,0,0,0.12)"/>
+                </g>
+
+                <!-- Box Lid + Ribbon Bow -->
+                <g class="box-lid">
+                    <rect x="34" y="68" width="152" height="32" rx="8" fill="#f284a2" stroke="#ffe5ec" stroke-width="2"/>
+                    <rect class="ribbon-vertical" x="96" y="68" width="28" height="32" fill="#ffe066"/>
+
+                    <!-- Ribbon Bow -->
+                    <g class="ribbon-bow">
+                        <path d="M110 68 C82 28, 48 48, 72 68 Z" fill="#ffd43b" stroke="#fff3bf" stroke-width="2"/>
+                        <path d="M110 68 C138 28, 172 48, 148 68 Z" fill="#ffd43b" stroke="#fff3bf" stroke-width="2"/>
+                        <circle cx="110" cy="66" r="10" fill="#fcc419" stroke="#fff3bf" stroke-width="2"/>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <button id="btn-gift-action"
+            class="px-6 py-3 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-900 font-bold text-sm shadow-lg shadow-amber-900/30 transition active:scale-95 animate-soft-bounce">
+            Lepas Pitanya 🎀
+        </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: GLASS JAR (TOPLES BINTANG KERTAS)               -->
+    <!-- ========================================================= -->
+    <div id="screen-jar" class="screen screen-hidden fixed inset-0 z-10 flex flex-col items-center justify-center text-center max-w-md w-full mx-auto px-4">
+        <h2 class="text-xl sm:text-2xl font-bold text-amber-100 mb-1">Toples Bintang Rahasia</h2>
+        <p id="jar-hint" class="text-xs sm:text-sm text-indigo-100/85 mb-4 animate-soft-bounce">
+            Ketuk tutup gabusnya dulu buat dibuka ya 👆
+        </p>
+
+        <!-- Jar Wrapper -->
+        <div class="relative w-64 h-80 sm:w-72 sm:h-80 flex items-center justify-center my-2">
+            <!-- Popped Out Floating Star (Centers in focus when jar fades out) -->
+            <button id="floating-star" title="Ketuk bintang ini untuk baca pesannya!"
+                class="hidden absolute left-1/2 top-1/2 z-30 flex flex-col items-center justify-center cursor-pointer focus:outline-none">
+                <div id="floating-star-svg" class="w-20 h-20 drop-shadow-[0_0_24px_rgba(255,255,255,0.75)]"></div>
+                <span class="mt-2 inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-slate-900/85 border border-white/15 text-[11px] font-bold text-amber-200 whitespace-nowrap shadow-lg text-center">
+                    Ketuk bintangnya ✨
+                </span>
+            </button>
+
+            <!-- Glass Jar SVG -->
+            <svg id="jar-svg" viewBox="0 0 240 310" class="w-full h-full drop-shadow-2xl cursor-pointer overflow-visible transition-all duration-700">
+                <!-- Clip path so inner stars stay cleanly inside the glass jar -->
+                <defs>
+                    <clipPath id="jar-body-clip">
+                        <path d="M76 86 C52 94, 34 114, 34 148 L34 258 C34 282, 52 292, 80 292 L160 292 C188 292, 206 282, 206 258 L206 148 C206 114, 188 94, 164 86 Z"/>
+                    </clipPath>
+                </defs>
+                <!-- Jar Soft Base Shadow -->
+                <ellipse cx="120" cy="295" rx="76" ry="11" fill="rgba(0,0,0,0.38)"/>
+
+                <!-- Cork / Wooden Lid -->
+                <g id="jar-lid" class="jar-lid">
+                    <rect x="78" y="28" width="84" height="28" rx="6" fill="#c68b59" stroke="#e6b88a" stroke-width="2"/>
+                    <rect x="72" y="50" width="96" height="14" rx="5" fill="#a47148" stroke="#d4a373" stroke-width="1.5"/>
+                    <!-- Cork texture dots -->
+                    <circle cx="94" cy="40" r="2" fill="rgba(0,0,0,0.18)"/>
+                    <circle cx="118" cy="36" r="1.8" fill="rgba(0,0,0,0.15)"/>
+                    <circle cx="142" cy="43" r="2.2" fill="rgba(0,0,0,0.18)"/>
+                </g>
+
+                <!-- Jar Neck -->
+                <rect x="76" y="64" width="88" height="24" rx="6" fill="rgba(225, 240, 255, 0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="2.2"/>
+
+                <!-- Jar Body -->
+                <path d="M76 86 C52 94, 34 114, 34 148 L34 258 C34 282, 52 292, 80 292 L160 292 C188 292, 206 282, 206 258 L206 148 C206 114, 188 94, 164 86 Z"
+                      fill="rgba(225, 240, 255, 0.11)" stroke="rgba(255,255,255,0.5)" stroke-width="2.5"/>
+
+                <!-- Inner Paper Stars Layer (clipped neatly inside jar body) -->
+                <g id="inner-stars-layer" clip-path="url(#jar-body-clip)"></g>
+
+                <!-- Glass Reflections -->
+                <path class="glass-jar-shine" d="M52 132 C48 165, 48 215, 52 252" stroke="rgba(255,255,255,0.35)" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <path class="glass-jar-shine" d="M62 122 C60 135, 60 142, 62 152" stroke="rgba(255,255,255,0.28)" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </svg>
+        </div>
+
+        <!-- Mood Selector & Shake Button (Revealed after lid opens) -->
+        <div id="mood-controls" class="w-full opacity-0 pointer-events-none translate-y-3 transition-all duration-500 space-y-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button data-mood="all" class="mood-pill active px-3 py-1.5 rounded-full text-xs font-semibold bg-white/15 border border-white/40 text-white">
+                    ✨ Acak
+                </button>
+                <button data-mood="blue" style="--pill-glow: rgba(124,198,254,0.45)" class="mood-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-400/20 border border-sky-300/35 text-sky-100">
+                    🔵 Senang
+                </button>
+                <button data-mood="yellow" style="--pill-glow: rgba(255,224,102,0.45)" class="mood-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-300/20 border border-amber-200/35 text-amber-100">
+                    🟡 Sedih
+                </button>
+                <button data-mood="green" style="--pill-glow: rgba(140,233,154,0.45)" class="mood-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-300/20 border border-emerald-200/35 text-emerald-100">
+                    🟢 Biasa Aja
+                </button>
+                <button data-mood="pink" style="--pill-glow: rgba(255,135,171,0.45)" class="mood-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-300/20 border border-pink-200/35 text-pink-100">
+                    💗 Kangen
+                </button>
+                <button data-mood="purple" style="--pill-glow: rgba(192,152,255,0.45)" class="mood-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-violet-300/20 border border-violet-200/35 text-violet-100">
+                    💜 Capek
+                </button>
+            </div>
+
+            <button id="btn-shake" class="w-full max-w-xs mx-auto py-3 px-6 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-900 font-bold text-sm shadow-lg shadow-amber-900/30 transition active:scale-95">
+                Kocok Toples &amp; Ambil 1 Bintang ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: UNFOLDED LONG PAPER STAR STRIP                     -->
+    <!-- ========================================================= -->
+    <div id="modal-message" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-2xl flex flex-col items-center gap-5">
+            <!-- Small Mood Label Above Strip -->
+            <span id="msg-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold shadow-md">
+                <span id="msg-dot" class="w-2.5 h-2.5 rounded-full"></span>
+                <span id="msg-mood-label">Mood</span>
+            </span>
+
+            <!-- Realistic Long Horizontal Origami Paper Strip -->
+            <div id="paper-card" class="paper-strip-surface paper-strip-enter w-full min-h-[116px] sm:min-h-[104px] rounded-sm px-7 sm:px-10 py-6 sm:py-5 border-y-2 flex items-center gap-4 sm:gap-5 text-slate-800 overflow-hidden"
+                style="background-color: #fffdf7;">
+                
+                <!-- Small Origami Star Icon on the Left Edge -->
+                <div id="msg-star-icon" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 opacity-90 drop-shadow-sm"></div>
+
+                <!-- Unfolded Handwritten Message Along the Strip -->
+                <div class="flex-1 flex flex-col justify-center">
+                    <p id="msg-text" class="font-hand text-[22px] sm:text-[26px] leading-snug text-slate-800 text-center sm:text-left whitespace-pre-line">
+                        Pesan dari bintang akan muncul di sini...
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-amber-100/75 italic tracking-wide">
+                — lipatan kecil dari aku, buka kapan pun kamu butuh 🤍
+            </p>
+
+            <!-- Action Buttons Below Strip -->
+            <div class="flex items-center gap-3 w-full max-w-xs">
+                <button id="btn-close-msg" class="flex-1 py-2.5 px-4 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold transition active:scale-95 backdrop-blur-md">
+                    Lipat Lagi
+                </button>
+                <button id="btn-another-star" class="flex-1 py-2.5 px-4 rounded-full bg-amber-200 hover:bg-amber-100 text-slate-900 text-xs sm:text-sm font-bold shadow-lg shadow-amber-900/30 transition active:scale-95">
+                    Kocok Lagi ✨
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- DRAWER: EDIT PESAN SENDIRI                                -->
+    <!-- ========================================================= -->
+    <div id="modal-editor" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl bg-slate-900 border border-white/15 shadow-2xl overflow-hidden text-slate-100">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">Edit Pesan Bintang ✍️</h3>
+                    <p class="text-[11px] text-slate-400">Satu baris = satu bintang. Otomatis tersimpan di browser ini.</p>
+                </div>
+                <button id="btn-close-editor" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+                <div>
+                    <label class="font-semibold text-sky-300 block mb-1">🔵 Biru — Lagi Senang / Bahagia</label>
+                    <textarea id="edit-blue" rows="3" class="w-full rounded-xl bg-slate-800/80 border border-white/15 p-2.5 text-slate-100 focus:outline-none focus:border-sky-300"></textarea>
+                </div>
+                <div>
+                    <label class="font-semibold text-amber-300 block mb-1">🟡 Kuning — Lagi Sedih / Butuh Pelukan</label>
+                    <textarea id="edit-yellow" rows="3" class="w-full rounded-xl bg-slate-800/80 border border-white/15 p-2.5 text-slate-100 focus:outline-none focus:border-amber-300"></textarea>
+                </div>
+                <div>
+                    <label class="font-semibold text-emerald-300 block mb-1">🟢 Hijau — Biasa Aja / Netral</label>
+                    <textarea id="edit-green" rows="3" class="w-full rounded-xl bg-slate-800/80 border border-white/15 p-2.5 text-slate-100 focus:outline-none focus:border-emerald-300"></textarea>
+                </div>
+                <div>
+                    <label class="font-semibold text-pink-300 block mb-1">💗 Pink — Lagi Kangen</label>
+                    <textarea id="edit-pink" rows="3" class="w-full rounded-xl bg-slate-800/80 border border-white/15 p-2.5 text-slate-100 focus:outline-none focus:border-pink-300"></textarea>
+                </div>
+                <div>
+                    <label class="font-semibold text-violet-300 block mb-1">💜 Ungu — Lagi Capek / Lelah</label>
+                    <textarea id="edit-purple" rows="3" class="w-full rounded-xl bg-slate-800/80 border border-white/15 p-2.5 text-slate-100 focus:outline-none focus:border-violet-300"></textarea>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-white/10 flex items-center justify-between gap-2 bg-slate-900">
+                <button id="btn-reset-msg" class="text-xs text-rose-300 hover:text-rose-200">Reset Default</button>
+                <div class="flex gap-2">
+                    <button id="btn-cancel-editor" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold">Batal</button>
+                    <button id="btn-save-editor" class="px-5 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-bold">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STEALTH MODE OVERLAY (PENYAMARAN "CATATAN KULIAH")        -->
+    <!-- ========================================================= -->
+    <div id="stealth-overlay" class="hidden fixed inset-0 z-[100] bg-white text-slate-800 p-6 sm:p-10 overflow-y-auto font-sans">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex items-center justify-between border-b pb-3 mb-5">
+                <h1 class="text-xl font-bold text-slate-900">Catatan Tugas &amp; Rangkuman Materi</h1>
+                <span class="text-xs text-slate-400">Terakhir diubah: hari ini</span>
+            </div>
+            <div class="space-y-4 text-sm leading-relaxed text-slate-700">
+                <p><strong>1. Konsep Dasar Manajemen Waktu</strong><br>
+                Prioritaskan tugas berdasarkan matriks urgensi dan tingkat kepentingan (Eisenhower Matrix). Pisahkan antara aktivitas yang membutuhkan fokus mendalam dengan tugas administratif harian.</p>
+                <p><strong>2. Poin Evaluasi Mingguan</strong><br>
+                - Review catatan pertemuan minggu lalu.<br>
+                - Selesaikan draft presentasi sebelum hari Jumat.<br>
+                - Kumpulkan referensi tambahan dari jurnal atau buku pegangan.</p>
+                <p><strong>3. Daftar Bacaan</strong><br>
+                - Bab 4: Pengantar Sistem &amp; Analisis<br>
+                - Bab 5: Studi Kasus dan Pembahasan</p>
+            </div>
+            <!-- Secret unlock: tap 3 times on the bottom muted text -->
+            <div class="mt-16 pt-6 border-t text-center">
+                <p id="stealth-unlock-trigger" class="text-xs text-slate-300 select-none cursor-pointer">
+                    Arsip Dokumen Pribadi • Halaman 1 dari 1
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-slate-800/95 border border-white/20 text-white text-xs font-medium shadow-xl"></div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC                                          -->
+    <!-- ========================================================= -->
+    <script>
+        /**
+         * =================================================================
+         * TEMPAT EDIT PESAN BINTANG (Ganti kata-katanya di sini kalau mau!)
+         * =================================================================
+         * Kamu juga bisa langsung edit lewat tombol "Edit Pesan" di pojok kanan atas.
+         */
+        const DEFAULT_STAR_MESSAGES = {
+            blue: {
+                label: "Biru • Lagi Senang",
+                color: "#7cc6fe",
+                bgCard: "#dff0ff",
+                borderCard: "#9fd0ff",
+                badgeBg: "#d8eeff",
+                badgeText: "#035388",
+                messages: [
+                    "Senang banget hari ini kamu lagi baik-baik aja. Semoga Liverpool juga menang biar senyum kamu makin awet ya.",
+                    "Simpan perasaan lega hari ini baik-baik. Kamu pantas dapet hari yang tenang tanpa harus mikir macem-macem.",
+                    "Lagi happy? Putar lagu Hindia yang enak buat nemenin mood bagus kamu, jangan lupa cerita ke aku kalau mau.",
+                    "Hari ini kamu udah keren banget. Semoga laptopnya aman gak dipinjem main bola terus ya pas lagi butuh."
+                ]
+            },
+            yellow: {
+                label: "Kuning • Lagi Sedih",
+                color: "#ffe066",
+                bgCard: "#fff3b8",
+                borderCard: "#f5d76e",
+                badgeBg: "#fff1b8",
+                badgeText: "#7a5800",
+                messages: [
+                    "Aku tahu kadang di rumah rasanya sesak dan kamu lebih milih diam. Gak apa-apa, di sini kamu gak harus selalu kelihatan kuat.",
+                    "Kalau abis ada masalah sama keluarga dan kamu gak mau cerita dulu, tarik napas pelan. Kamu gak sendirian, aku ada di sini.",
+                    "Nahan semua sendirian itu berat. Pas kamu udah siap, aku selalu mau dengerin tanpa nge-judge apa pun.",
+                    "Putar For Revenge atau Hindia sebentar sambil pejam mata. Malam ini boleh sedih, besok kita pelan-pelan lagi ya.",
+                    "Mungkin di rumah gak selalu ngerti kamu, tapi aku selalu bangga sama cara kamu bertahan sejauh ini."
+                ]
+            },
+            green: {
+                label: "Hijau • Biasa Aja",
+                color: "#8ce99a",
+                bgCard: "#dcfce3",
+                borderCard: "#9ae6b4",
+                badgeBg: "#d3f9d8",
+                badgeText: "#1b5e20",
+                messages: [
+                    "Hari yang biasa aja juga patut disyukuri. Yang penting perjalanan pulang kerja yang jauh itu dilewatin dengan selamat.",
+                    "Gak apa-apa kalau hari ini gak ada yang spesial. Tetap minum air putih yang cukup di jalan ya.",
+                    "Kalau lagi bosan di perjalanan, dengerin playlist favorit kamu. Sebentar lagi sampai rumah, sabar ya.",
+                    "Semoga minggu ini rekan kerja gak terlalu sering pinjem laptop kamu buat main game bola, biar kamu bisa istirahat santai."
+                ]
+            },
+            pink: {
+                label: "Pink • Lagi Kangen",
+                color: "#ff87ab",
+                bgCard: "#ffe0ea",
+                borderCard: "#ffb3ca",
+                badgeBg: "#ffd6e2",
+                badgeText: "#800f2f",
+                messages: [
+                    "Aku juga kangen sama kamu. Kapan-kapan kita duduk tenang aja berdua, gak usah buru-buru ke mana-mana.",
+                    "Meskipun kamu tipe yang tenang dan jarang bilang, aku tahu kok kamu juga sayang. Peluk jauh buat kamu sekarang.",
+                    "Kalau lagi kangen tapi bingung mau ngomong apa, kirim aja satu judul lagu yang lagi kamu dengerin sekarang.",
+                    "Makasih ya udah selalu sabar dan ada buat aku, meski keseharian kamu sendiri sering bikin lelah."
+                ]
+            },
+            purple: {
+                label: "Ungu • Lagi Capek",
+                color: "#c098ff",
+                bgCard: "#ede2ff",
+                borderCard: "#cfb5ff",
+                badgeBg: "#e8dbff",
+                badgeText: "#4b1d8c",
+                messages: [
+                    "Perjalanan pulang kamu jauh banget hari ini. Sampai rumah langsung bersih-bersih terus rebahan ya, jangan dipaksain.",
+                    "Jangan begadang sampai jam 2 atau jam 3 ya. Kamu bukan tipe yang kuat melek terlalu malam, kesehatan kamu lebih penting dari skor bola.",
+                    "Kalau Liverpool main kemalaman banget dan mata udah berat, tidur aja. Besok pagi masih bisa lihat highlights-nya kok.",
+                    "Badan capek, pikiran capek—hari ini cukup sampai sini dulu. Kamu udah berusaha maksimal hari ini, istirahat ya.",
+                    "Udah jangan dipikirin lagi kerjaan atau urusan rumah malam ini. Pasang headset, dengerin lagu pelan, terus tidur yang nyenyak."
+                ]
+            }
+        };
+
+        // Load saved custom messages from localStorage or use default
+        let STAR_DATA = loadStarData();
+
+        function loadStarData() {
+            const saved = localStorage.getItem("toples_bintang_messages_v2");
+            const base = JSON.parse(JSON.stringify(DEFAULT_STAR_MESSAGES));
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    Object.keys(base).forEach(key => {
+                        if (Array.isArray(parsed[key]) && parsed[key].length > 0) {
+                            base[key].messages = parsed[key];
+                        }
+                    });
+                } catch (e) {
+                    console.warn("Gagal memuat pesan tersimpan, memakai default.");
+                }
+            }
+            return base;
+        }
+
+        function saveStarDataToStorage() {
+            const toSave = {};
+            Object.keys(STAR_DATA).forEach(key => {
+                toSave[key] = STAR_DATA[key].messages;
+            });
+            localStorage.setItem("toples_bintang_messages_v2", JSON.stringify(toSave));
+        }
+
+        // Helper: Generate cute origami paper star SVG string
+        function createStarSVG(colorHex) {
+            return `
+                <svg viewBox="0 0 40 40" class="w-full h-full overflow-visible">
+                    <path class="star-facet star-facet-1" d="M20 2 L25.5 13.5 L20 20 L14.5 13.5 Z"
+                          fill="${colorHex}" stroke="rgba(255,255,255,0.75)" stroke-width="1.1" stroke-linejoin="round"/>
+                    <path class="star-facet star-facet-2" d="M25.5 13.5 L38 15 L29 23.5 L20 20 Z"
+                          fill="${colorHex}" stroke="rgba(255,255,255,0.65)" stroke-width="1.1" stroke-linejoin="round"/>
+                    <path class="star-facet star-facet-3" d="M29 23.5 L31.2 36 L20 29.8 L20 20 Z"
+                          fill="${colorHex}" stroke="rgba(255,255,255,0.65)" stroke-width="1.1" stroke-linejoin="round"/>
+                    <path class="star-facet star-facet-4" d="M20 29.8 L8.8 36 L11 23.5 L20 20 Z"
+                          fill="${colorHex}" stroke="rgba(255,255,255,0.65)" stroke-width="1.1" stroke-linejoin="round"/>
+                    <path class="star-facet star-facet-5" d="M11 23.5 L2 15 L14.5 13.5 L20 20 Z"
+                          fill="${colorHex}" stroke="rgba(255,255,255,0.65)" stroke-width="1.1" stroke-linejoin="round"/>
+                    <!-- Origami 3D highlight facets -->
+                    <path class="star-facet star-facet-1" d="M20 2 L25.5 13.5 L20 20 Z" fill="rgba(255,255,255,0.35)"/>
+                    <path class="star-facet star-facet-5" d="M2 15 L14.5 13.5 L20 20 Z" fill="rgba(255,255,255,0.2)"/>
+                    <path class="star-facet star-facet-3" d="M31.2 36 L20 29.8 L20 20 Z" fill="rgba(0,0,0,0.08)"/>
+                </svg>
+            `;
+        }
+
+        // =========================================================
+        // 1. BACKGROUND TWINKLING STARS
+        // =========================================================
+        function initTwinkleStars() {
+            const container = document.getElementById("twinkle-bg");
+            for (let i = 0; i < 42; i++) {
+                const star = document.createElement("div");
+                star.className = "twinkle-star";
+                const size = Math.random() * 2.5 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.setProperty("--duration", `${Math.random() * 3 + 2}s`);
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                container.appendChild(star);
+            }
+        }
+
+        // Confetti/Sparkle Burst Effect
+        function burstParticles(x, y, colors = ["#ffe066", "#ff87ab", "#7cc6fe", "#8ce99a", "#c098ff"]) {
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement("div");
+                p.className = "particle";
+                p.style.left = `${x}px`;
+                p.style.top = `${y}px`;
+                p.style.width = `${Math.random() * 6 + 5}px`;
+                p.style.height = `${Math.random() * 6 + 5}px`;
+                p.style.backgroundColor = colors[i % colors.length];
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 110 + 40;
+                p.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+                p.style.setProperty("--ty", `${Math.sin(angle) * dist - 20}px`);
+                p.style.setProperty("--rot", `${Math.random() * 360}deg`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("hidden");
+            setTimeout(() => toast.classList.add("hidden"), 2300);
+        }
+
+        // =========================================================
+        // 2. GIFT BOX INTERACTION (2-TAP: UNTIE -> OPEN LID)
+        // =========================================================
+        let giftStep = 0; // 0: closed, 1: ribbon untied, 2: lid opened -> jar
+        const giftBox = document.getElementById("gift-box");
+        const giftTitle = document.getElementById("gift-title");
+        const giftSubtitle = document.getElementById("gift-subtitle");
+        const btnGiftAction = document.getElementById("btn-gift-action");
+        const screenGift = document.getElementById("screen-gift");
+        const screenJar = document.getElementById("screen-jar");
+
+        function advanceGiftBox(e) {
+            const rect = giftBox.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            if (giftStep === 0) {
+                giftStep = 1;
+                giftBox.classList.add("ribbon-untied");
+                giftTitle.textContent = "Pitanya udah lepas!";
+                giftSubtitle.textContent = "Sekarang ketuk kotaknya buat lihat isinya 🤍";
+                btnGiftAction.textContent = "Buka Tutup Kotaknya 🎁";
+                document.getElementById("dot-2").classList.replace("bg-white/25", "bg-amber-300");
+                burstParticles(cx, cy - 30);
+            } else if (giftStep === 1) {
+                giftStep = 2;
+                giftBox.classList.add("lid-opened");
+                giftTitle.textContent = "Yeay! Ini buat kamu ✨";
+                giftSubtitle.textContent = "Satu toples bintang rahasia yang aman selalu.";
+                btnGiftAction.style.opacity = "0";
+                document.getElementById("dot-3").classList.replace("bg-white/25", "bg-amber-300");
+                burstParticles(cx, cy);
+
+                setTimeout(() => {
+                    screenGift.classList.add("screen-hidden");
+                    screenJar.classList.remove("screen-hidden");
+                }, 700);
+            }
+        }
+
+        giftBox.addEventListener("click", advanceGiftBox);
+        btnGiftAction.addEventListener("click", advanceGiftBox);
+
+        // =========================================================
+        // 3. GLASS JAR & INNER PAPER STARS
+        // =========================================================
+        let isLidOpen = false;
+        let selectedMood = "all";
+        let isShaking = false;
+        let currentDrawnColor = null;
+
+        const jarLid = document.getElementById("jar-lid");
+        const jarSvg = document.getElementById("jar-svg");
+        const jarHint = document.getElementById("jar-hint");
+        const moodControls = document.getElementById("mood-controls");
+        const btnShake = document.getElementById("btn-shake");
+        const floatingStar = document.getElementById("floating-star");
+        const floatingStarSvg = document.getElementById("floating-star-svg");
+
+        function populateInnerStars() {
+            const layer = document.getElementById("inner-stars-layer");
+            layer.innerHTML = "";
+            const keys = Object.keys(STAR_DATA);
+            // Fill the jar completely from bottom (y=286) up to the neck (y=98)
+            const rows = 13;
+            const cols = 10;
+            let idx = 0;
+
+            for (let row = 0; row < rows; row++) {
+                // Stagger every other row so stars nest tightly with no gaps
+                const offsetX = row % 2 === 0 ? 0 : 9;
+                for (let col = 0; col < cols; col++) {
+                    const colorKey = keys[(idx + Math.floor(Math.random() * keys.length)) % keys.length];
+                    const hex = STAR_DATA[colorKey].color;
+                    const x = 36 + col * 18.5 + offsetX + (Math.random() * 8 - 4);
+                    const y = 286 - row * 15.5 + (Math.random() * 6 - 3);
+                    const rot = Math.random() * 360;
+                    const scale = 1.0 + Math.random() * 0.35;
+
+                    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                    g.setAttribute("class", "inner-star");
+                    g.style.setProperty("--bx", `${x}px`);
+                    g.style.setProperty("--by", `${y}px`);
+                    g.style.setProperty("--br", `${rot.toFixed(1)}deg`);
+                    g.style.setProperty("--bs", scale.toFixed(2));
+                    g.style.setProperty("--swirl-x", `${(Math.random() * 16 - 8).toFixed(1)}px`);
+                    g.setAttribute("transform", `translate(${x}, ${y}) rotate(${rot}) scale(${scale})`);
+
+                    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    p.setAttribute("d", "M0 -13 L3.8 -4.5 L13 -3.5 L6.2 2.8 L8 12 L0 7.5 L-8 12 L-6.2 2.8 L-13 -3.5 L-3.8 -4.5 Z");
+                    p.setAttribute("fill", hex);
+                    p.setAttribute("stroke", "rgba(255,255,255,0.6)");
+                    p.setAttribute("stroke-width", "0.9");
+                    p.setAttribute("stroke-linejoin", "round");
+
+                    g.appendChild(p);
+                    layer.appendChild(g);
+                    idx++;
+                }
+            }
+        }
+
+        function openJarLid() {
+            if (isLidOpen) return;
+            isLidOpen = true;
+            jarLid.classList.add("jar-lid-open");
+            jarHint.textContent = "Pilih mood kamu, lalu kocok toplesnya! ✨";
+            jarHint.classList.remove("animate-soft-bounce");
+            moodControls.classList.remove("opacity-0", "pointer-events-none", "translate-y-3");
+
+            const rect = jarLid.getBoundingClientRect();
+            burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, ["#ffe066", "#ffffff", "#d4a373"]);
+        }
+
+        jarLid.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openJarLid();
+        });
+
+        // Clicking jar body either opens lid (if closed) or shakes jar (if open)
+        jarSvg.addEventListener("click", () => {
+            if (!isLidOpen) {
+                openJarLid();
+            } else {
+                shakeAndDrawStar();
+            }
+        });
+
+        // Mood Pills Selection
+        document.querySelectorAll(".mood-pill").forEach(pill => {
+            pill.addEventListener("click", () => {
+                document.querySelectorAll(".mood-pill").forEach(p => p.classList.remove("active"));
+                pill.classList.add("active");
+                selectedMood = pill.getAttribute("data-mood");
+            });
+        });
+
+        // Shake Jar & Pop Out One Star
+        function shakeAndDrawStar() {
+            if (!isLidOpen || isShaking) return;
+            isShaking = true;
+
+            // Hide previous floating star if any
+            floatingStar.classList.add("hidden");
+            floatingStar.classList.remove("floating-star-active", "floating-star-idle");
+            jarSvg.classList.remove("jar-focused-out");
+            moodControls.classList.remove("jar-focused-out");
+
+            jarSvg.classList.remove("shaking");
+            void jarSvg.offsetWidth; // trigger reflow
+            jarSvg.classList.add("shaking");
+            btnShake.disabled = true;
+            btnShake.classList.add("opacity-70");
+
+            setTimeout(() => {
+                jarSvg.classList.remove("shaking");
+
+                // Choose star color based on selected mood
+                const keys = Object.keys(STAR_DATA);
+                currentDrawnColor = selectedMood === "all"
+                    ? keys[Math.floor(Math.random() * keys.length)]
+                    : selectedMood;
+
+                const starInfo = STAR_DATA[currentDrawnColor];
+                floatingStarSvg.innerHTML = createStarSVG(starInfo.color);
+                floatingStar.classList.remove("hidden");
+                floatingStar.classList.add("floating-star-active");
+
+                // Fade out jar & mood controls so focus is 100% on the star
+                jarSvg.classList.add("jar-focused-out");
+                moodControls.classList.add("jar-focused-out");
+                jarHint.textContent = "Ketuk bintangnya buat buka pesan 🤍";
+
+                const rect = jarSvg.getBoundingClientRect();
+                burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, [starInfo.color, "#ffffff"]);
+
+                setTimeout(() => {
+                    floatingStar.classList.remove("floating-star-active");
+                    floatingStar.classList.add("floating-star-idle");
+                }, 780);
+
+                isShaking = false;
+                btnShake.disabled = false;
+                btnShake.classList.remove("opacity-70");
+            }, 960);
+        }
+
+        btnShake.addEventListener("click", shakeAndDrawStar);
+
+        // =========================================================
+        // 4. OPEN FLOATING STAR -> MESSAGE MODAL
+        // =========================================================
+        const modalMessage = document.getElementById("modal-message");
+        const paperCard = document.getElementById("paper-card");
+        const msgBadge = document.getElementById("msg-badge");
+        const msgDot = document.getElementById("msg-dot");
+        const msgMoodLabel = document.getElementById("msg-mood-label");
+        const msgStarIcon = document.getElementById("msg-star-icon");
+        const msgText = document.getElementById("msg-text");
+        let isUnfoldingStar = false;
+
+        floatingStar.addEventListener("click", () => {
+            if (!currentDrawnColor || isUnfoldingStar) return;
+            isUnfoldingStar = true;
+
+            const info = STAR_DATA[currentDrawnColor];
+            const list = info.messages;
+            const randomMsg = list[Math.floor(Math.random() * list.length)];
+
+            // Trigger step-by-step origami star unfolding before revealing the strip
+            floatingStar.classList.remove("floating-star-idle", "floating-star-active");
+            void floatingStar.offsetWidth;
+            floatingStar.classList.add("star-unfolding");
+
+            const rect = floatingStar.getBoundingClientRect();
+            burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, [info.color, "#ffffff", "#fffdf7"]);
+
+            setTimeout(() => {
+                msgBadge.style.backgroundColor = info.badgeBg;
+                msgBadge.style.color = info.badgeText;
+                msgDot.style.backgroundColor = info.color;
+                msgMoodLabel.textContent = info.label;
+                msgStarIcon.innerHTML = createStarSVG(info.color);
+                msgText.textContent = randomMsg;
+
+                paperCard.style.backgroundColor = info.bgCard;
+                paperCard.style.borderColor = info.borderCard;
+
+                // Restart unroll animation
+                paperCard.classList.remove("paper-strip-enter");
+                void paperCard.offsetWidth;
+                paperCard.classList.add("paper-strip-enter");
+
+                modalMessage.classList.remove("hidden");
+                floatingStar.classList.remove("star-unfolding");
+                isUnfoldingStar = false;
+            }, 780);
+        });
+
+        function restoreJarView() {
+            isUnfoldingStar = false;
+            modalMessage.classList.add("hidden");
+            floatingStar.classList.add("hidden");
+            floatingStar.classList.remove("floating-star-active", "floating-star-idle", "star-unfolding");
+            jarSvg.classList.remove("jar-focused-out");
+            moodControls.classList.remove("jar-focused-out");
+            jarHint.textContent = "Pilih mood kamu, lalu kocok toplesnya! ✨";
+        }
+
+        document.getElementById("btn-close-msg").addEventListener("click", restoreJarView);
+
+        document.getElementById("btn-another-star").addEventListener("click", () => {
+            restoreJarView();
+            setTimeout(() => shakeAndDrawStar(), 300);
+        });
+
+        // Close modal when clicking backdrop
+        modalMessage.addEventListener("click", (e) => {
+            if (e.target === modalMessage) restoreJarView();
+        });
+
+        // =========================================================
+        // 5. EDITOR PESAN (CUSTOMIZE MESSAGES INSIDE APP)
+        // =========================================================
+        const modalEditor = document.getElementById("modal-editor");
+        const editIds = ["blue", "yellow", "green", "pink", "purple"];
+
+        document.getElementById("btn-open-editor").addEventListener("click", () => {
+            editIds.forEach(k => {
+                document.getElementById(`edit-${k}`).value = STAR_DATA[k].messages.join("\n");
+            });
+            modalEditor.classList.remove("hidden");
+        });
+
+        function closeEditor() {
+            modalEditor.classList.add("hidden");
+        }
+        document.getElementById("btn-close-editor").addEventListener("click", closeEditor);
+        document.getElementById("btn-cancel-editor").addEventListener("click", closeEditor);
+
+        document.getElementById("btn-save-editor").addEventListener("click", () => {
+            editIds.forEach(k => {
+                const lines = document.getElementById(`edit-${k}`).value
+                    .split("\n")
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                if (lines.length > 0) {
+                    STAR_DATA[k].messages = lines;
+                }
+            });
+            saveStarDataToStorage();
+            closeEditor();
+            showToast("Pesan bintang berhasil disimpan! 💌");
+        });
+
+        document.getElementById("btn-reset-msg").addEventListener("click", () => {
+            localStorage.removeItem("toples_bintang_messages_v2");
+            STAR_DATA = loadStarData();
+            editIds.forEach(k => {
+                document.getElementById(`edit-${k}`).value = STAR_DATA[k].messages.join("\n");
+            });
+            showToast("Pesan dikembalikan ke bawaan.");
+        });
+
+        // =========================================================
+        // 6. STEALTH / MODE AMAN (PENYAMARAN "CATATAN KULIAH")
+        // =========================================================
+        const stealthOverlay = document.getElementById("stealth-overlay");
+        const stealthTrigger = document.getElementById("stealth-unlock-trigger");
+        let stealthTapCount = 0;
+        let stealthTapTimer = null;
+
+        document.getElementById("btn-stealth").addEventListener("click", () => {
+            stealthOverlay.classList.remove("hidden");
+            document.title = "Catatan Tugas & Rangkuman Materi";
+        });
+
+        // Tap 3x on the subtle footer text to unlock back to the jar
+        stealthTrigger.addEventListener("click", () => {
+            stealthTapCount++;
+            clearTimeout(stealthTapTimer);
+            if (stealthTapCount >= 3) {
+                stealthOverlay.classList.add("hidden");
+                stealthTapCount = 0;
+            } else {
+                stealthTapTimer = setTimeout(() => { stealthTapCount = 0; }, 1200);
+            }
+        });
+
+        // Init on load
+        window.onload = function () {
+            initTwinkleStars();
+            populateInnerStars();
+        };
+    </script>
+</body>
+</html>
